@@ -377,7 +377,7 @@ select:focus option:checked{background:#c9a84c;color:#1a2035}
 }
 
 /* ═══ SIDEBAR SHELL ═══ */
-.shell{display:flex;min-height:100vh;min-height:100dvh}
+.shell{display:flex;min-height:100vh;min-height:100dvh;min-height:var(--vph,100dvh)}
 .hb-tbl{width:100%;border-collapse:collapse;margin-top:2px}
 .hb-tbl th{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;text-align:left;padding:5px 8px;border-bottom:1px solid var(--border2)}
 .hb-tbl td{padding:5px 8px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text)}
@@ -449,17 +449,19 @@ select:focus option:checked{background:#c9a84c;color:#1a2035}
 .bottomnav{display:none}
 .more-sheet{display:none}
 @media(max-width:820px){
-  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:950;background:rgba(13,17,23,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:5px 2px calc(5px + env(safe-area-inset-bottom));justify-content:space-around}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:950;background:rgba(13,17,23,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:5px 2px calc(5px + env(safe-area-inset-bottom) + var(--vpb,0px));justify-content:space-around}
   .bn-i{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8.5px;font-weight:500;color:var(--text3);padding:4px 3px;border-radius:9px;min-width:0;flex:1;cursor:pointer}
   .bn-i svg{width:19px;height:19px}
   .bn-i.on{color:#58a6ff}
   .nav-scroll{display:none!important}
-  .content{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}
-  .more-sheet{display:flex;position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.55);align-items:flex-end;height:100vh;height:100dvh}
-  /* 75vh on iOS Safari measures the viewport WITHOUT the browser toolbar, so
-     the foot of the sheet - RRQ, Inventory, Settings - sat under the toolbar
-     and could not be reached. dvh tracks the visible area instead. */
-  .more-box{background:var(--bg2);border-radius:16px 16px 0 0;border-top:1px solid var(--border2);width:100%;max-height:72vh;max-height:72dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 14px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .18s ease-out}
+  .content{padding-bottom:calc(160px + env(safe-area-inset-bottom) + var(--vpb,0px))!important}
+  .more-sheet{display:flex;position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.55);align-items:flex-end;height:100vh;height:100dvh;height:var(--vph,100dvh)}
+  /* Sized to the measured visible height (see vpProbe), so the foot of the
+     sheet - RRQ, Inventory, Settings - lands above the browser toolbar on
+     every mobile browser, not just the ones that implement dvh honestly.
+     The three height declarations are a fallback ladder: vh, then dvh, then
+     the measured value, each overriding the last where it is supported. */
+  .more-box{background:var(--bg2);border-radius:16px 16px 0 0;border-top:1px solid var(--border2);width:100%;max-height:72vh;max-height:72dvh;max-height:calc(var(--vph,100dvh)*.78);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 14px calc(20px + env(safe-area-inset-bottom));animation:sheetUp .18s ease-out}
   @keyframes sheetUp{from{transform:translateY(40px);opacity:.5}to{transform:translateY(0);opacity:1}}
   .more-grab{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:2px auto 10px}
   .more-h{font-size:9.5px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:10px 2px 5px}
@@ -1035,7 +1037,45 @@ function wxLink(){
   return`<a class="wx-link" href="https://www.windy.com" target="_blank" rel="noopener noreferrer" title="Weather - opens Windy.com in a new tab" aria-label="Open Windy.com weather in a new tab"><svg width="60" height="60" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round"><circle cx="8" cy="8" r="3.1" fill="#d9a23f"/><path d="M8 2.3v1.2M2.3 8h1.2M4 4l.85.85M12 4l-.85.85M4 12l.85-.85" fill="none" stroke="#d9a23f" stroke-width="1.6" stroke-linecap="round"/><path d="M11 20H7.6a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.5 1.3A3.2 3.2 0 0 1 16.4 20z" fill="#8fa6bd"/></svg></a>`;
 }
 const APP_VERSION='1.0';
-const APP_BUILD='2026.12.18-06';
+const APP_BUILD='2026.12.18-08';
+
+/* ---- visible-viewport probe -------------------------------------------
+   Viewport units are not reliable across mobile browsers.  iOS Safari
+   honours dvh, but iOS Chrome / Firefox / Edge (all WebKit shells) draw a
+   bottom toolbar OVER the layout viewport and report env(safe-area-inset-
+   bottom) as 0, so anything pinned to bottom:0 - the nav bar and the foot
+   of the More sheet - sits behind that toolbar and cannot be tapped.
+   Instead of guessing per browser, measure it: the gap between the layout
+   viewport (documentElement.clientHeight, what fixed elements are laid out
+   against) and the visual viewport (what the user can actually see) IS the
+   height of the overlaying chrome.  Published as two custom properties:
+     --vph  usable height            --vpb  chrome covering the bottom
+   A gap over 140px is an on-screen keyboard or a pinch-zoom, not browser
+   chrome, so it is ignored - otherwise the nav would jump up mid-typing. */
+function vpProbe(){
+  try{
+    var ch=document.documentElement.clientHeight||window.innerHeight||0;
+    var vv=window.visualViewport;
+    var vh=(vv&&vv.height)?vv.height:ch;
+    if(!(ch>0))return;
+    var gap=ch-vh;
+    if(!(gap>1)||gap>140)gap=0;
+    var st=document.documentElement.style;
+    st.setProperty('--vpb',Math.round(gap)+'px');
+    st.setProperty('--vph',Math.round(ch-gap)+'px');
+  }catch(e){}
+}
+vpProbe();
+(function(){
+  var t=null,re=function(){clearTimeout(t);t=setTimeout(vpProbe,60);};
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',re);
+    visualViewport.addEventListener('scroll',re);
+  }
+  window.addEventListener('resize',re);
+  window.addEventListener('orientationchange',function(){setTimeout(vpProbe,300);});
+  window.addEventListener('load',function(){setTimeout(vpProbe,100);});
+})();
 const SB_IC={
   brief:_sv('<path d="M8 3h8a1 1 0 0 1 1 1v16l-5-3-5 3V4a1 1 0 0 1 1-1z"/><path d="M9.5 8h5M9.5 11h5"/>'),
   home:_sv('<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>'),
@@ -3250,7 +3290,9 @@ function rTable(pcts,head,rows,empty){
     body=rows.map((r,ri)=>{
       const cells=r.map((cell,i)=>{
         const c=(cell&&typeof cell==='object')?cell:{t:cell};
-        return rTc(g[i],rP(rRun(c.t,{b:c.b,c:c.c||RC.txt,sz:17}),{jc:c.jc}),ri%2?{shd:RC.band}:{});
+        const lines=String(c.t==null?'':c.t).split('\n');
+        const inner=lines.map(function(ln){return rP(rRun(ln,{b:c.b,c:c.c||RC.txt,sz:17}),{jc:c.jc});}).join('');
+        return rTc(g[i],inner,ri%2?{shd:RC.band}:{});
       }).join('');
       return rTr(cells);
     }).join('');
@@ -3384,7 +3426,7 @@ function downloadWordReport(){
   }).join('');
 
   // ── Engines ──
-  const engRows=d.engines.map(e=>`<tr><td><b>${esc(e.num)}</b></td><td>${esc(e.uav||'Storage')}</td><td>${esc(e.loc||'—')}</td><td>${statusChip(svcTxt(e.svc),svcColor(e.svc))}</td><td>${esc(fmtHHMM(+e.hrs)||'00:00')}</td><td class="nd">${nextDue(e,ENG_CHK)}</td><td class="rmk">${esc(e.remarks||'')}</td></tr>`).join('');
+  const engRows=d.engines.map(e=>`<tr><td><b>${esc(e.num)}</b></td><td>${esc(e.uav||'Storage')}</td><td>${esc(e.loc||'—')}</td><td>${statusChip(svcTxt(e.svc),svcColor(e.svc))}</td><td>${esc(fmtHHMM(+e.hrs)||'00:00')}</td><td class="nd">${esc(engDueText(e,d.eparts)).replace(/\n/g,'<br>')}</td><td class="rmk">${esc(e.remarks||'')}</td></tr>`).join('');
 
   // ── GCS / GDT / Satcom ──
   const gcsRows=d.gcs.map(g=>`<tr><td>GCS</td><td><b>${esc(g.unit)}</b></td><td>${esc(g.site||'—')}</td><td>${statusChip(svcTxt(g.svc),svcColor(g.svc))}</td><td class="nd">${nextDue(g,GCS_CHK)}</td><td class="rmk">${esc(g.remarks||'')}</td></tr>`).join('');
@@ -3513,7 +3555,7 @@ function downloadWordReport(){
     head:['Engine S/N','UAV','Location','Status','Engine Hours','Next Due Maintenance','Remarks'],
     empty:'No engines',
     rows:d.engines.map(e=>[{t:e.num,b:true},e.uav||'Storage',dash(e.loc),
-      {t:svcTxt(e.svc),b:true,c:svcHex(e.svc)},fmtHHMM(+e.hrs)||'00:00',ndPlain(e,ENG_CHK),e.remarks||''])},
+      {t:svcTxt(e.svc),b:true,c:svcHex(e.svc)},fmtHHMM(+e.hrs)||'00:00',engDueText(e,d.eparts),e.remarks||''])},
    {t:'6 · Ground Systems (GCS / GDT / Satcom)',pct:[8,11,11,13,26,31],
     head:['Type','Unit','Location','Status','Next Due Maintenance','Remarks'],
     empty:'No ground systems',
@@ -3946,6 +3988,82 @@ function fhFillEng(r){
   if(!r||!r.est||!r.esd||(+r.engTot))return;
   const s=parseHHMM(r.est),e=parseHHMM(r.esd);
   if(s!==null&&e!==null)r.engTot=((e-s)+24)%24;
+}
+/* ── Engine next-due ──────────────────────────────────────────────────────
+   An engine falls due on two independent clocks:
+     hours    the one-time 25H, the 50/100/200/300/900H OH thresholds, and
+              the component lives tracked in Engine Parts
+     calendar coolant 2Y, propeller 4Y, rubber 5Y, preservation 1Y, and the
+              monthly run-up
+   The report used to quote the calendar clock alone, so it showed "Rubber 5Y
+   - 07-Jun-27" while a 50H OH was a few hours away: the item that actually
+   governs the engine was invisible.  Ranking hours against dates would mean
+   inventing a utilisation rate and predicting a date the fleet has not flown
+   yet, which does not belong in a maintenance record, so BOTH are reported -
+   the soonest on each clock, hours first because in practice it binds first.
+   engDueChk() is a function, not a const: this runs during report build and
+   a const declared further down the file would throw on a hoisted call. */
+function engDueChk(){return[
+  {key:'coolant2y',freq:'2y',lbl:'Coolant 2Y'},
+  {key:'prop4y',freq:'4y',lbl:'Propeller 4Y'},
+  {key:'rub5y',freq:'5y',lbl:'Rubber 5Y'},
+  {key:'pres',freq:'1y',lbl:'Preservation 1Y'}];}
+function engDue(e,eparts){
+  const out={hrs:null,date:null};
+  if(!e)return out;
+  const hrs=+e.hrs||0;
+  const push=(lbl,at,intv)=>{
+    if(at===null||at===''||isNaN(+at))return;
+    const rem=+at-hrs;
+    if(out.hrs===null||rem<out.hrs.rem)out.hrs={lbl:lbl,rem:rem,at:+at,intv:intv};
+  };
+  if(!e.oh25done)push('25H OH',25,25);
+  /* A threshold of 0 (or blank) means the interval is not tracked on this
+     engine, NOT that it came due at hour zero - reading it literally
+     reported a brand-new engine as overdue. Component lives below can
+     legitimately go negative, so the guard applies only here. */
+  [['oh50',50],['oh100',100],['oh200',200],['oh300',300],['oh900',900]]
+    .forEach(function(x){const at=e[x[0]];if(at==null||at===''||!(+at>0))return;push(x[1]+'H OH',at,x[1]);});
+  (eparts||[]).forEach(function(pt){
+    if(String(pt.engSt||'')!==String(e.num))return;
+    const t=(pt.type==='Alternator')?'Alternator Plate':pt.type;
+    const intv=(t==='Propeller')?700:(t==='Alternator Plate')?300:200;
+    push(t+' '+intv+'H',intv-(+pt.itemOH||0)+(+pt.engOH||0),intv);
+  });
+  let best=null;
+  engDueChk().forEach(function(ck){
+    const v=e[ck.key];if(!v)return;
+    const due=addInt(v,ck.freq);if(!due)return;
+    const days=du(due);if(days===null)return;
+    if(best===null||days<best.days)best={lbl:ck.lbl,due:due,days:days};
+  });
+  const lr=lastRunDate(e);
+  if(lr){
+    const due=addInt(lr,'monthly'),days=du(due);
+    if(due&&days!==null&&(best===null||days<best.days))
+      best={lbl:'Monthly Run Up',due:due,days:days};
+  }
+  out.date=best;
+  return out;
+}
+/* Two lines of plain text: hour clock, then calendar clock. */
+function engDueText(e,eparts){
+  const x=engDue(e,eparts),out=[];
+  if(x.hrs){
+    const h=x.hrs;
+    out.push(h.rem<=0?h.lbl+' \u2014 OVERDUE by '+fmtHHMM(Math.abs(h.rem))
+                     :h.lbl+' \u2014 in '+fmtHHMM(h.rem)+' (at '+fmtHHMM(h.at)+')');
+  }else{
+    /* Say so rather than printing nothing: a blank here would read as
+       "nothing due on hours", when it means nobody has set the thresholds. */
+    out.push('Hour intervals \u2014 not set');
+  }
+  if(x.date){
+    const b=x.date,dt=fmtD(b.due);
+    out.push(b.days<0?b.lbl+' \u2014 OVERDUE ('+dt+')'
+                     :b.lbl+' \u2014 '+dt+' ('+b.days+'d)');
+  }
+  return out.length?out.join('\n'):'\u2014';
 }
 function lastRunDate(e){
   if(!e||!e.uav)return '';
