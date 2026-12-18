@@ -893,7 +893,7 @@ const PAY_TYPES=['Spectro','T80'];
 const EPART_TYPES=['Propeller','Carburetor 1/3','Carburetor 2/4','EGT Harness','Alternator Plate'];
 const EPART_LOCS=['U-Tapao','U-Tapao Storage','Songkhla','Songkhla Storage','Israel'];
 const CATS=['UAV','GCS','GDT','ENGINE','GSE','PAYLOAD','FLIGHT'];
-const TIF_ST=['Open','Closed','Answered','AI','Awaiting Parts'];
+const TIF_ST=['Open','Closed','Answered','Action Item Required','Awaiting Parts'];
 const RMA_ST=['Open','Closed','Invoice sent','Awaiting RMA','Awaiting Invoice','Israel','To ISR','CANCELED'];
 const RRQ_ST=['REQUESTED','PARTIALLY','ARRIVED','CANCELLED'];
 const BASES=[...UAV_SITES,'Other'];
@@ -1035,7 +1035,7 @@ function wxLink(){
   return`<a class="wx-link" href="https://www.windy.com" target="_blank" rel="noopener noreferrer" title="Weather - opens Windy.com in a new tab" aria-label="Open Windy.com weather in a new tab"><svg width="60" height="60" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round"><circle cx="8" cy="8" r="3.1" fill="#d9a23f"/><path d="M8 2.3v1.2M2.3 8h1.2M4 4l.85.85M12 4l-.85.85M4 12l.85-.85" fill="none" stroke="#d9a23f" stroke-width="1.6" stroke-linecap="round"/><path d="M11 20H7.6a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.5 1.3A3.2 3.2 0 0 1 16.4 20z" fill="#8fa6bd"/></svg></a>`;
 }
 const APP_VERSION='1.0';
-const APP_BUILD='2026.12.18-02';
+const APP_BUILD='2026.12.18-06';
 const SB_IC={
   brief:_sv('<path d="M8 3h8a1 1 0 0 1 1 1v16l-5-3-5 3V4a1 1 0 0 1 1-1z"/><path d="M9.5 8h5M9.5 11h5"/>'),
   home:_sv('<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>'),
@@ -1083,7 +1083,7 @@ function cHour(rem,intv){if(rem===null||isNaN(+rem))return'cn';if(+rem<=0)return
 function svcCl(s){return s==='YES'?'cg':s==='NO'?'cr':s==='PARTIALLY'?'cy':'cn'}
 function svcBadge(s){return`<span class="b ${s==='YES'?'bg':s==='PARTIALLY'?'by':'br'}">${s||'?'}</span>`}
 function badge(t,c){return`<span class="b ${c}">${t}</span>`}
-function sts2c(s){return s==='Open'?'br':s==='Closed'?'bg':(s==='Answered'||s==='AI')?'by':'bgr'}
+function sts2c(s){return s==='Open'?'br':s==='Closed'?'bg':(s==='Answered'||s==='Action Item Required')?'by':'bgr'}
 function nid(a){return a.length?Math.max(...a.map(r=>r.id))+1:1}
 function toast(msg,type='g'){const t=document.createElement('div');t.className='toast';t.style.borderColor=type==='r'?'rgba(224,85,85,.4)':'rgba(46,168,107,.4)';t.style.color=type==='r'?'#f07070':'#5dd899';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 
@@ -1142,6 +1142,9 @@ function openPopup(el,uid,lk,ek,type){
     select_svc_bool:['YES','NO'],
     select_yn:['YES','NO'],
     select_uav:UAV_NUMS.concat(['—']),
+    /* an engine sits on an aircraft or in storage - the data already uses the
+       literal 'STORAGE', so the option stores exactly that */
+    select_eng_uav:UAV_NUMS.concat(['STORAGE','—']),
     /* RMAs are raised against any system, not just aircraft. The stored value
        stays the bare serial ('751'), matching existing records; the label
        spells out which system it is. */
@@ -1426,6 +1429,7 @@ function normRRQ(d){
   });
   if(!Array.isArray(d.satant))
     d.satant=[...Array(7)].map((_,i)=>({id:i+1,sn:'',uav:'',loc:'U-Tapao',svc:'YES',remarks:''}));
+  (d.tifs||[]).forEach(t=>{if(String(t.status||'').trim()==='AI')t.status='Action Item Required';});
   if(!Array.isArray(d.gse_checks))d.gse_checks=[];
   ['U-Tapao','Songkhla'].forEach((L,i)=>{
     if(!d.gse_checks.some(x=>x.loc===L))d.gse_checks.push({id:i+1,loc:L,monthly:''});
@@ -1961,7 +1965,7 @@ function pgEng(){
   ];
   function getComp(e,ctype){return d.eparts.find(p=>(p.type===ctype||(ctype==='Alternator Plate'&&p.type==='Alternator'))&&p.engSt===e.num)}
   function eCell(e,row){
-    if(row.type==='uav')return`<td class="dc cn ed" data-ek="uav" data-id="${e.id}" data-list="engines" data-type="select_uav"><span class="cell-d" style="font-size:12px">${e.uav||'STORAGE'}</span></td>`;
+    if(row.type==='uav')return`<td class="dc cn ed" data-ek="uav" data-id="${e.id}" data-list="engines" data-type="select_eng_uav"><span class="cell-d" style="font-size:12px">${e.uav||'STORAGE'}</span></td>`;
     if(row.type==='loc')return`<td class="dc cn ed" data-ek="loc" data-id="${e.id}" data-list="engines" data-type="select_eng_loc"><span class="cell-d" style="font-size:12px">${e.loc||'—'}</span></td>`;
     if(row.type==='svc')return`<td class="dc ${svcCl(e.svc)} ed" data-ek="svc" data-id="${e.id}" data-list="engines" data-type="select_svc"><span class="cell-d">${e.svc}</span></td>`;
     if(row.type==='remarks'){const preview=e.remarks?e.remarks.slice(0,12)+'…':'—';return`<td class="dc cn ed" data-ek="remarks" data-id="${e.id}" data-list="engines" data-type="textarea"><span class="cell-d" style="font-size:9px">${preview}</span></td>`;}
@@ -3228,8 +3232,8 @@ function rTbl(grid,rows,o){o=o||{};
     .map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="${RC.grey}"/>`).join('')}</w:tblBorders>`;
   return `<w:tbl><w:tblPr><w:tblW w:w="${grid.reduce((a,b)=>a+b,0)}" w:type="dxa"/>`+
     `<w:tblLayout w:type="fixed"/>${bd}`+
-    `<w:tblCellMar><w:top w:w="${o.pad||50}" w:type="dxa"/><w:left w:w="${o.padx||90}" w:type="dxa"/>`+
-    `<w:bottom w:w="${o.pad||50}" w:type="dxa"/><w:right w:w="${o.padx||90}" w:type="dxa"/></w:tblCellMar></w:tblPr>`+
+    `<w:tblCellMar><w:top w:w="${o.pad==null?50:o.pad}" w:type="dxa"/><w:left w:w="${o.padx==null?90:o.padx}" w:type="dxa"/>`+
+    `<w:bottom w:w="${o.pad==null?50:o.pad}" w:type="dxa"/><w:right w:w="${o.padx==null?90:o.padx}" w:type="dxa"/></w:tblCellMar></w:tblPr>`+
     `<w:tblGrid>${grid.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
 }
 const rPct=pcts=>{const g=pcts.map(p=>Math.round(RW*p/100));
@@ -3256,6 +3260,26 @@ function rTable(pcts,head,rows,empty){
   return rTbl(g,hr+body);
 }
 
+/* horizontal bars: each bar is a nested two-cell table, so Word draws a real
+   bar rather than relying on an image */
+function rBars(items){
+  const g=rPct([11,51,19,19]);
+  const BARW=g[1]-60;
+  const max=Math.max.apply(null,items.map(i=>i.n).concat([1]));
+  const rows=items.map(it=>{
+    const fill=Math.max(40,Math.round(BARW*(it.n/max))),rest=Math.max(0,BARW-fill);
+    const cells=rTc(fill,rP(rRun(' ',{sz:2})),{shd:RC.blue,nb:true})+
+      (rest>0?rTc(rest,rP(rRun(' ',{sz:2})),{shd:'E3EBF5',nb:true}):'');
+    const bar=rTbl(rest>0?[fill,rest]:[fill],rTr(cells,{h:170,exact:true}),{nb:true,pad:0,padx:0});
+    return rTr(
+      rTc(g[0],rP(rRun(it.label,{b:true,c:RC.navy,sz:20})),{nb:true,va:'center'})+
+      rTc(g[1],bar+rP(rRun(' ',{sz:2})),{nb:true,va:'center'})+
+      rTc(g[2],rP(rRun(it.value,{b:true,sz:20}),{jc:'right'}),{nb:true,va:'center'})+
+      rTc(g[3],rP(rRun(it.sub,{c:RC.soft,sz:16}),{jc:'right'}),{nb:true,va:'center'}),
+      {h:300});
+  }).join('');
+  return rTbl(g,rows,{nb:true,pad:70,padx:70});
+}
 /* KPI tiles - boxed, shaded cells with narrow spacer columns between */
 function rTiles(items,o){
   o=o||{};const n=items.length,gap=110;
@@ -3424,6 +3448,17 @@ function downloadWordReport(){
     return`<td class="cbar"><div class="cval">${rVals[i]>0?esc(fmtHHMM(rVals[i])):'&nbsp;'}</div><div class="cfill" style="height:${h}pt"></div></td>`;}).join('');
   const chartLabs=rMonths.map(m=>`<td class="clab">${esc(m.lab)}<br><span>${esc(m.yr)}</span></td>`).join('');
   const periodFaults=(d.faults||[]).filter(f=>inR(f.date)).length;
+  /* all-time flight figures, independent of the reporting period */
+  const allFl=(d.flights||[]).filter(isFl);
+  const allHours=allFl.reduce((s,f)=>s+(+f.total||0),0);
+  const allByUav={};
+  allFl.forEach(f=>{const k=String(f.uav||'—');(allByUav[k]=allByUav[k]||{n:0,h:0}).n++;allByUav[k].h+=(+f.total||0);});
+  const allByUavList=Object.keys(allByUav).sort((a,b)=>allByUav[b].h-allByUav[a].h)
+    .map(k=>({label:'UAV '+k,n:allByUav[k].h,value:fmtHHMM(allByUav[k].h),
+              sub:allByUav[k].n+' flight'+(allByUav[k].n===1?'':'s')}));
+  /* "this week" only when the range really is about a week */
+  const spanDays=Math.round((new Date(toV)-new Date(fromV))/864e5)+1;
+  const perLbl=(spanDays<=8?'this week':'this period');
 
   // ── New faults opened in range ──
   const faIn=(d.faults||[]).filter(f=>inR(f.date)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -3486,35 +3521,49 @@ function downloadWordReport(){
       d.gcs.map(g=>['GCS',{t:g.unit,b:true},dash(g.site),{t:svcTxt(g.svc),b:true,c:svcHex(g.svc)},ndPlain(g,GCS_CHK),g.remarks||'']),
       d.gdt.map(g=>['GDT',{t:g.unit,b:true},dash(g.site),{t:svcTxt(g.svc),b:true,c:svcHex(g.svc)},ndPlain(g,GDT_CHK),g.remarks||'']),
       d.satcoms.map(s=>['Satcom',{t:s.name,b:true},dash(s.site),{t:svcTxt(s.svc),b:true,c:svcHex(s.svc)},ndPlain(s,SAT_CHK),s.remarks||'']))},
-   {t:'7 · TIFs (All Open)',pct:[11,11,46,12,20],head:['Date','System','Description','Status','Remarks'],
+   {t:'7 · Payload Status',pct:[11,10,9,12,11,22,25],
+    head:['Type','S/N','UAV','Location','Status','Next Due Maintenance','Remarks'],
+    empty:'No payloads',
+    rows:(d.payloads||[]).map(x=>[dash(x.type),{t:dash(x.sn),b:true},dash(x.uav),dash(x.loc),
+      {t:svcTxt(x.svc),b:true,c:svcHex(x.svc)},ndPlain(x,PAY_CHK),x.remarks||''])},
+   {t:'8 · UAV Satcom Antenna Status',pct:[17,11,15,13,44],
+    head:['Antenna S/N','UAV','Location','Status','Remarks'],
+    empty:'No antennas',
+    rows:(d.satant||[]).map(x=>[{t:dash(x.sn),b:true},dash(x.uav),dash(x.loc),
+      {t:svcTxt(x.svc),b:true,c:svcHex(x.svc)},x.remarks||''])},
+   {t:'9 · TIFs (All Open)',pct:[11,11,46,12,20],head:['Date','System','Description','Status','Remarks'],
     empty:'No open TIFs',
     rows:tifIn.map(t=>[fmtD(t.date),dash(t.cat),t.desc||'',t.status||'Open',t.remarks||''])},
-   {t:'8 · Service Bulletins (All Open)',pct:[14,11,12,45,18],head:['SB #','Date','System','Description','Status'],
+   {t:'10 · Service Bulletins (All Open)',pct:[14,11,12,45,18],head:['SB #','Date','System','Description','Status'],
     empty:'No open SBs',
     rows:sbIn.map(s=>[{t:dash(s.num),b:true},fmtD(s.date),dash(s.sys),s.desc||'',s.status||'Open'])},
-   {t:'9 · Open RMAs (All Outstanding)',pct:[11,11,9,21,16,22,10],
+   {t:'11 · Open RMAs (All Outstanding)',pct:[11,11,9,21,16,22,10],
     head:['Date','Form #','Tail','Item','Part #','Failure','Shipped'],empty:'No open RMAs',
     rows:rmaOpen.map(r=>[fmtD(r.date),dash(r.form),dash(r.tail),r.item||'',r.pn||'',r.note||'',
       r.shipped?(r.dateShipped?fmtD(r.dateShipped):'Yes'):'No'])},
-   {t:'10 · Open RRQs (All Outstanding)',pct:[11,11,11,23,16,7,21],
+   {t:'12 · Open RRQs (All Outstanding)',pct:[11,11,11,23,16,7,21],
     head:['Date','Form #','Site','Item','Part #','Qty','Status'],empty:'No open RRQs',
     rows:rrqOpen.map(r=>[fmtD(r.date),dash(r.form),dash(r.site),r.item||'',r.pn||'',r.qty||'',
       {t:(r.urgent?'URGENT · ':'')+(r.status||'REQUESTED'),b:!!r.urgent,c:r.urgent?RC.bad:RC.txt}])}
   ];
+  const _barMax=Math.max.apply(null,allByUavList.map(x=>x.n).concat([1]));
+  const barRowsR=allByUavList.map(x=>`<tr><td class="b-l">${esc(x.label)}</td><td class="b-t"><div class="b-track"><div class="b-fill" style="width:${Math.max(4,Math.round(x.n/_barMax*100))}%"></div></div></td><td class="b-v">${esc(x.value)}</td><td class="b-s">${esc(x.sub)}</td></tr>`).join('');
+  const payRowsR=(d.payloads||[]).length?(d.payloads||[]).map(x=>`<tr><td>${esc(x.type||'—')}</td><td><b>${esc(x.sn||'—')}</b></td><td>${esc(x.uav||'—')}</td><td>${esc(x.loc||'—')}</td><td>${statusChip(svcTxt(x.svc),svcColor(x.svc))}</td><td class="nd">${nextDue(x,PAY_CHK)}</td><td class="rmk">${esc(x.remarks||'')}</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:#888">No payloads</td></tr>';
+  const satRowsR=(d.satant||[]).length?(d.satant||[]).map(x=>`<tr><td><b>${esc(x.sn||'—')}</b></td><td>${esc(x.uav||'—')}</td><td>${esc(x.loc||'—')}</td><td>${statusChip(svcTxt(x.svc),svcColor(x.svc))}</td><td class="rmk">${esc(x.remarks||'')}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:#888">No antennas</td></tr>';
   const docBody=()=>{
     let b='';
     b+=rP(rRun('OSPREY WINGMAN · MAINTENANCE MANAGER',{b:true,c:RC.blue,sz:17,sp:40}));
     b+=rP(rRun('Weekly Fleet Status Report',{b:true,c:RC.navy,sz:44}),{before:40});
     b+=rP(rRun(`Hermes 900 · Thai Navy Fleet    |    Reporting period: ${fmtLong(fromV)} to ${fmtLong(toV)}    |    Generated: ${gen}`,{c:'555555',sz:16}),{before:80,after:120,rule:RC.navy});
-    b+=rTiles([{value:String(flOnly.length),label:'Total flights'},
-               {value:fmtHHMM(flHours)||'00:00',label:'Total flight hours'},
-               {value:String(runCount),label:'Engine runs'},
-               {value:String(periodFaults),label:'New faults'}]);
-    b+=rP(rRun(`Figures cover ${fmtLong(fromV)} to ${fmtLong(toV)}.`,{c:RC.soft,sz:15}),{before:80});
-    if(byUavKeys.length){
-      b+=rH2('Flights by Aircraft');
-      b+=rTiles(byUavKeys.map(k=>({label:'UAV '+k,value:fmtHHMM(byUav[k].h),
-        sub:byUav[k].n+' flight'+(byUav[k].n===1?'':'s')})),{left:true});
+    b+=rTiles([{value:String(allFl.length),label:'Total flights'},
+               {value:String(flOnly.length),label:'Flights '+perLbl},
+               {value:fmtHHMM(allHours)||'00:00',label:'Total flight hours'},
+               {value:fmtHHMM(flHours)||'00:00',label:'Hours '+perLbl}]);
+    b+=rP(rRun(`Totals are for the whole flight log; "${perLbl}" covers ${fmtLong(fromV)} to ${fmtLong(toV)}.`,{c:RC.soft,sz:15}),{before:80});
+    if(allByUavList.length){
+      b+=rH2('Flight Hours by Aircraft');
+      b+=rP(rRun('All flights to date. Engine runs are excluded.',{c:RC.soft,sz:15}),{after:60});
+      b+=rBars(allByUavList);
     }
     b+=rH2('Flight Hours by Month');
     b+=rP(rRun('Last 12 months. Engine runs are excluded.',{c:RC.soft,sz:15}));
@@ -3569,6 +3618,14 @@ function downloadWordReport(){
   table.chart tr td.clab{text-align:center;font-size:7.5pt;color:#555;padding-top:3pt}
   .clab span{color:#9aa7b5}
   .sublab{font-size:8.5pt;color:#777;margin:2pt 0 0}
+  table.bars{width:100%;table-layout:fixed;border-collapse:collapse;margin:4pt 0 2pt}
+  table.bars td{border:none;padding:3pt 5pt;vertical-align:middle}
+  td.b-l{width:11%;font-size:10pt;font-weight:bold;color:#1f4e79}
+  td.b-t{width:51%}
+  .b-track{background:#e3ebf5;height:9pt;width:100%}
+  .b-fill{background:#1f6feb;height:9pt}
+  td.b-v{width:19%;text-align:right;font-size:10pt;font-weight:bold}
+  td.b-s{width:19%;text-align:right;font-size:8pt;color:#777}
   </style></head><body>
   <div class="hdr">
     <div class="s1">OSPREY Wingman · Maintenance Manager</div>
@@ -3577,14 +3634,14 @@ function downloadWordReport(){
   </div>
 
   <table class="kpis"><tr>
-    <td><div class="kv">${flOnly.length}</div><div class="kl">Total flights</div></td>
-    <td><div class="kv">${esc(fmtHHMM(flHours)||'00:00')}</div><div class="kl">Total flight hours</div></td>
-    <td><div class="kv">${runCount}</div><div class="kl">Engine runs</div></td>
-    <td><div class="kv">${periodFaults}</div><div class="kl">New faults</div></td>
+    <td><div class="kv">${allFl.length}</div><div class="kl">Total flights</div></td>
+    <td><div class="kv">${flOnly.length}</div><div class="kl">Flights ${esc(perLbl)}</div></td>
+    <td><div class="kv">${esc(fmtHHMM(allHours)||'00:00')}</div><div class="kl">Total flight hours</div></td>
+    <td><div class="kv">${esc(fmtHHMM(flHours)||'00:00')}</div><div class="kl">Hours ${esc(perLbl)}</div></td>
   </tr></table>
-  <p class="sublab">Figures cover ${esc(fmtLong(fromV))} to ${esc(fmtLong(toV))}.</p>
+  <p class="sublab">Totals are for the whole flight log; &ldquo;${esc(perLbl)}&rdquo; covers ${esc(fmtLong(fromV))} to ${esc(fmtLong(toV))}.</p>
 
-  ${byUavCells?`<h2>Flights by Aircraft</h2><table class="byuav"><tr>${byUavCells}</tr></table>`:''}
+  ${barRowsR?`<h2>Flight Hours by Aircraft</h2><p class="sublab">All flights to date. Engine runs are excluded.</p><table class="bars">${barRowsR}</table>`:''}
 
   <h2>Flight Hours by Month</h2>
   <p class="sublab">Last 12 months. Engine runs are excluded.</p>
@@ -3612,16 +3669,24 @@ function downloadWordReport(){
   <h2>6 · Ground Systems (GCS / GDT / Satcom)</h2>
   <table><colgroup><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:26%"><col style="width:31%"></colgroup><tr><th>Type</th><th>Unit</th><th>Location</th><th>Status</th><th>Next Due Maintenance</th><th>Remarks</th></tr>${groundRows}</table>
 
-  <h2>7 · TIFs (All Open)</h2>
+  <h2>7 · Payload Status</h2>
+  <table><colgroup><col style="width:11%"><col style="width:10%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:22%"><col style="width:25%"></colgroup>
+  <tr><th>Type</th><th>S/N</th><th>UAV</th><th>Location</th><th>Status</th><th>Next Due Maintenance</th><th>Remarks</th></tr>${payRowsR}</table>
+
+  <h2>8 · UAV Satcom Antenna Status</h2>
+  <table><colgroup><col style="width:17%"><col style="width:11%"><col style="width:15%"><col style="width:13%"><col style="width:44%"></colgroup>
+  <tr><th>Antenna S/N</th><th>UAV</th><th>Location</th><th>Status</th><th>Remarks</th></tr>${satRowsR}</table>
+
+  <h2>9 · TIFs (All Open)</h2>
   <table><colgroup><col style="width:11%"><col style="width:11%"><col style="width:46%"><col style="width:12%"><col style="width:20%"></colgroup><tr><th>Date</th><th>System</th><th>Description</th><th>Status</th><th>Remarks</th></tr>${tifRows}</table>
 
-  <h2>8 · Service Bulletins (All Open)</h2>
+  <h2>10 · Service Bulletins (All Open)</h2>
   <table><colgroup><col style="width:14%"><col style="width:11%"><col style="width:12%"><col style="width:45%"><col style="width:18%"></colgroup><tr><th>SB #</th><th>Date</th><th>System</th><th>Description</th><th>Status</th></tr>${sbRows}</table>
 
-  <h2>9 · Open RMAs (All Outstanding)</h2>
+  <h2>11 · Open RMAs (All Outstanding)</h2>
   <table><colgroup><col style="width:11%"><col style="width:11%"><col style="width:9%"><col style="width:21%"><col style="width:16%"><col style="width:22%"><col style="width:10%"></colgroup><tr><th>Date</th><th>Form #</th><th>Tail</th><th>Item</th><th>Part #</th><th>Failure</th><th>Shipped</th></tr>${rmaRows}</table>
 
-  <h2>10 · Open RRQs (All Outstanding)</h2>
+  <h2>12 · Open RRQs (All Outstanding)</h2>
   <table><colgroup><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:23%"><col style="width:16%"><col style="width:7%"><col style="width:21%"></colgroup><tr><th>Date</th><th>Form #</th><th>Site</th><th>Item</th><th>Part #</th><th>Qty</th><th>Status</th></tr>${rrqRows}</table>
 
   </body></html>`;
