@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U/DNA19DIAHLjM8KHVbmCcaMX6WXo9qUHxCZQixJilY='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lvK9ONWbvvlTavu+wXPx4qTBRKMR3BCpehnnuTGV8Og='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
@@ -42,7 +42,13 @@ iframe{border:0;width:100%;height:100%;min-width:0;min-height:0;background:#0b11
 <script>'use strict';
 if(window.self===window.top && location.origin==='https://tomersudman.github.io' &&
  /^\/UAS_Maintenance_Manager\/wingmen-test\/(?:index\.html)?$/.test(location.pathname)){
- const service='https://osprey-wingman-view-1040322274015.asia-southeast3.run.app';
+ const testing=new URLSearchParams(location.search).get('mode')==='test';
+ const service=testing?'https://osprey-wingman-test-1040322274015.asia-southeast3.run.app':'https://osprey-wingman-view-1040322274015.asia-southeast3.run.app';
+ if(testing){
+   document.querySelector('small').textContent='Refresh to reset';
+   document.querySelector('p').textContent='Opening temporary workspace…';
+   document.title='WINGMEN TEST · Temporary saves';
+ }
  const frame=document.querySelector('iframe'),statusBox=document.querySelector('main');
  const toggle=document.querySelector('#phone');
  toggle.addEventListener('click',()=>{
@@ -54,7 +60,7 @@ if(window.self===window.top && location.origin==='https://tomersudman.github.io'
  
  const target=service+'/'+(args.size?'?'+args.toString():'');
  const timer=setTimeout(()=>{
-   document.querySelector('p').textContent='Wingman did not respond. Check your connection or try again later.';
+   document.querySelector('p').textContent=testing?'Test service unavailable. Check that setup has finished.':'Wingman did not respond. Check your connection or try again later.';
    const button=document.querySelector('#retry');button.hidden=false;
    button.onclick=()=>location.reload();
  },30000);
