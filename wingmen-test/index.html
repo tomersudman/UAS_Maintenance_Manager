@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U/DNA19DIAHLjM8KHVbmCcaMX6WXo9qUHxCZQixJilY='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#101b2c">
+<meta name="apple-mobile-web-app-title" content="WINGMEN TEST">
+<title>WINGMEN TEST</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09111e;color:#ecf5ff;font:16px system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:5px 16px;min-height:38px;background:#101b2c;border-bottom:1px solid #2a4056}
+strong{display:flex;align-items:center;gap:9px;letter-spacing:.15em;font-size:12px;color:#90e6da}
+small{font-size:12px;color:#c3d3e5;border-left:1px solid #466075;padding-left:14px}
+button{border:1px solid #435771;border-radius:7px;background:#1b2a41;color:inherit;font:600 13px system-ui;cursor:pointer;padding:7px 12px}
+button:hover,button[aria-pressed=true]{border-color:#82d8d0;color:#91ebdb}
+#phone{display:none;align-items:center;gap:8px;margin-left:auto}
+section{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;min-height:0;min-width:0}
+main{text-align:center;padding:16px;max-width:28rem;line-height:1.5}
+main p{color:#b5c8dc}
+iframe{border:0;width:100%;height:100%;min-width:0;min-height:0;background:#0b111c}
+@media(min-width:821px){
+ #phone{display:flex}
+ .narrow section{padding:12px;background:radial-gradient(ellipse at top,#1d3345,#080e19)}
+ .narrow iframe{width:390px;max-width:100%;max-height:844px;box-shadow:0 0 0 1px #456078,0 16px 50px #0006;border-radius:15px}
+}
+@media(max-width:820px){header{padding:4px 12px;min-height:30px}strong{font-size:11px}small{font-size:11px}}
+</style></head>
+<body>
+<header>
+<strong><svg aria-hidden="true" width="23" height="17" viewBox="0 0 60 44" fill="currentColor"><path d="M0 2L24 10L30 16L36 10L60 2L50 16L35 21L30 41L25 21L10 16Z"/></svg>WINGMEN TEST</strong>
+<small>Read only</small>
+<button id="phone" aria-pressed="false" aria-label="Phone view" title="Preview at 390 px wide"><svg width="12" height="17" viewBox="0 0 12 18" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="1" width="10" height="16" rx="2"/><path d="M4 14h4"/></svg><span>Phone view</span></button>
+</header>
+<section>
+<main role="status"><p>Connecting to Wingman…</p><button id="retry" hidden>Retry</button><noscript>Enable JavaScript to sign in.</noscript></main>
+<iframe hidden title="OSPREY Wingman" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals allow-popups"></iframe>
+</section>
+<script>'use strict';
+if(window.self===window.top && location.origin==='https://tomersudman.github.io' &&
+ /^\/UAS_Maintenance_Manager\/wingmen-test\/(?:index\.html)?$/.test(location.pathname)){
+ const service='https://osprey-wingman-view-1040322274015.asia-southeast3.run.app';
+ const frame=document.querySelector('iframe'),statusBox=document.querySelector('main');
+ const toggle=document.querySelector('#phone');
+ toggle.addEventListener('click',()=>{
+   const narrow=document.body.classList.toggle('narrow');
+   toggle.setAttribute('aria-pressed',String(narrow));
+   toggle.querySelector('span').textContent=narrow?'Full width':'Phone view';
+ });
+ const args=entryRoute(location.search.length<=4096?location.search:'');
+ 
+ const target=service+'/'+(args.size?'?'+args.toString():'');
+ const timer=setTimeout(()=>{
+   document.querySelector('p').textContent='Wingman did not respond. Check your connection or try again later.';
+   const button=document.querySelector('#retry');button.hidden=false;
+   button.onclick=()=>location.reload();
+ },30000);
+ window.addEventListener('message',event=>{
+   if(event.origin!==service||event.source!==frame.contentWindow||event.data!=='wm-ready-1')return;
+   clearTimeout(timer);statusBox.hidden=true;frame.hidden=false;
+ });
+ frame.src=target;
+}else document.querySelector('p').textContent='Open Wingman from its original site.';
+function entryRoute(search){
+  const q=new URLSearchParams(search),out=new URLSearchParams();
+  const single=k=>q.getAll(k).length===1?q.get(k):'';
+  if(single('view')==='inventory')out.set('view','inventory');
+  const id=single('item'),sn=single('sn');
+  if(!/^[a-zA-Z0-9_.:-]{1,128}$/.test(id)||id!==id.trim())return out;
+  if(q.has('sn')&&(!/^[a-zA-Z0-9_.:/()+# -]{1,128}$/.test(sn)||sn!==sn.trim()))return out;
+  out.set('item',id);
+  if(sn)out.set('sn',sn);
+  return out;
+}
+</script>
+</body>
+</html>
