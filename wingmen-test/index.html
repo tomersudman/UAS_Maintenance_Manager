@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lvK9ONWbvvlTavu+wXPx4qTBRKMR3BCpehnnuTGV8Og='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CPYyRRMxfxcwcrSLlziiEsU+46dyu0rGTScZp8qJpDU='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
@@ -28,13 +28,74 @@ iframe{border:0;width:100%;height:100%;min-width:0;min-height:0;background:#0b11
  .narrow iframe{width:390px;max-width:100%;max-height:844px;box-shadow:0 0 0 1px #456078,0 16px 50px #0006;border-radius:15px}
 }
 @media(max-width:820px){header{padding:4px 12px;min-height:30px}strong{font-size:11px}small{font-size:11px}}
+[hidden]{display:none!important}
+#teamButton{display:flex;align-items:center;gap:7px;margin-left:auto;min-height:34px}
+#teamButton svg{color:#91ebdb}
+#count{font:700 12px system-ui;border-radius:20px;min-width:20px;background:#ba374a;color:white;padding:2px 5px}
+#team{padding:0;width:min(640px,calc(100vw - 24px));max-width:100%;max-height:92vh;max-height:92dvh;background:#101b2c;color:#edf6ff;border:1px solid #30465c;box-shadow:0 24px 90px #0009;border-radius:16px;color-scheme:dark;overscroll-behavior:contain;container-type:inline-size;font-size:14px}
+#team::backdrop{background:#020710c9}
+.narrow #team{width:min(390px,calc(100vw - 16px))}
+#team :is(h1,h2,p){margin:0;line-height:1.45;overflow-wrap:anywhere}
+#team h1{font-size:21px;letter-spacing:-.035em}
+#team h2{font-size:16px}
+#team p,#team label{color:#b7cade;font-size:13px}
+#team .top{position:sticky;top:0;background:#101b2c;z-index:1;padding:18px 20px 0;border-bottom:1px solid #314359}
+#team .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#team .grow{flex:1}
+#team .tag{font-size:10px;font-weight:750;letter-spacing:.12em;color:#8ce5d9;text-transform:uppercase}
+#team nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px}
+#team nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 0;color:#b7cade}
+#team nav button[aria-pressed=true]{color:#8fe4d6;border-color:#76dacc}
+#team button{min-height:38px}
+#team .ok{background:#85ded1;color:#0d2533;border-color:transparent}
+#team .ok:hover{background:#aeefe6}
+#team .link{color:#9be5ee;border:0;background:transparent;padding:6px 1px}
+#team .warn{color:#ffadb0}
+#team .body,#team article,#team form{display:grid;gap:12px;min-width:0}
+#team .body{padding:16px 20px 20px}
+#team article{background:#18273b;padding:16px;border:1px solid #31465e;border-radius:12px;gap:10px}
+#team :is(input,select){display:block;min-width:0;width:100%;font:inherit;font-size:15px;color:#edf6ff;background:#101b2c;border:1px solid #475c73;border-radius:7px;padding:9px;margin-top:5px;min-height:40px}
+#team label{min-width:0}
+#team .pair{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+#team :focus-visible,#teamButton:focus-visible{outline:2px solid #8fe4d6;outline-offset:2px}
+#team .notice{font-size:14px;color:#a3f2de}
+#team .notice:empty{display:none}
+#team time{color:#9db1ca;font-size:12px}
+#team .paper{background:#f2f7ff;color:#142c43}
+#team .paper p{color:#364d65}
+#team .paper button{color:white;background:#1953a4}
+#team .paper .tag{color:#216762}
+#team #rows{display:grid;gap:10px;min-width:0}
+@container(max-width:430px){
+ #team .top{padding:12px 12px 0}
+ #team .body,#team article{padding:12px}
+ #team nav{gap:11px}
+ #team :is(input,select){font-size:16px}
+ #team button{min-height:41px}
+ #team .pair{grid-template-columns:1fr}
+}
+@media(max-width:820px){#teamButton{font-size:12px;padding:4px 8px}header{gap:6px;flex-wrap:wrap}}
+@media(max-width:560px){header small{display:none}#teamButton svg{display:none}header{padding:5px 8px}strong{letter-spacing:.08em;gap:5px}}
+.demoLabel{font-size:10px;color:#9be5da;text-transform:uppercase}
+@media(max-width:380px){header strong svg{display:none}#teamButton{font-size:11px;gap:5px}}
+@media(min-width:821px){#phone{margin-left:auto}#teamButton{margin-left:0}}
 </style></head>
 <body>
 <header>
 <strong><svg aria-hidden="true" width="23" height="17" viewBox="0 0 60 44" fill="currentColor"><path d="M0 2L24 10L30 16L36 10L60 2L50 16L35 21L30 41L25 21L10 16Z"/></svg>WINGMEN TEST</strong>
 <small>Read only</small>
 <button id="phone" aria-pressed="false" aria-label="Phone view" title="Preview at 390 px wide"><svg width="12" height="17" viewBox="0 0 12 18" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="1" width="10" height="16" rx="2"/><path d="M4 14h4"/></svg><span>Phone view</span></button>
+<button hidden id="teamButton" aria-haspopup="dialog" aria-controls="team"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M16 4a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5"/></svg>User management <span class="demoLabel">Demo</span> <span id="count" hidden></span></button>
 </header>
+<dialog id="team" aria-labelledby="teamTitle">
+<div class="top">
+<div class="line"><div class="grow"><div class="tag">Wingmen test · simulation</div><h1 id="teamTitle">User management</h1></div><button id="closeTeam" aria-label="Close user management">✕</button></div>
+<p>Demo users only. Refresh to reset. No email is sent.</p>
+<nav aria-label="Test accounts"><button id="requests">Requests</button><button id="members">Team</button><button id="apply">+ Create account</button></nav>
+</div>
+<div class="body"><div class="notice" role="status" id="info"></div><div id="rows"></div></div>
+</dialog>
+
 <section>
 <main role="status"><p>Connecting to Wingman…</p><button id="retry" hidden>Retry</button><noscript>Enable JavaScript to sign in.</noscript></main>
 <iframe hidden title="OSPREY Wingman" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals allow-popups"></iframe>
@@ -46,7 +107,7 @@ if(window.self===window.top && location.origin==='https://tomersudman.github.io'
  const service=testing?'https://osprey-wingman-test-1040322274015.asia-southeast3.run.app':'https://osprey-wingman-view-1040322274015.asia-southeast3.run.app';
  if(testing){
    document.querySelector('small').textContent='Refresh to reset';
-   document.querySelector('p').textContent='Opening temporary workspace…';
+   document.querySelector('main p').textContent='Opening temporary workspace…';
    document.title='WINGMEN TEST · Temporary saves';
  }
  const frame=document.querySelector('iframe'),statusBox=document.querySelector('main');
@@ -60,7 +121,7 @@ if(window.self===window.top && location.origin==='https://tomersudman.github.io'
  
  const target=service+'/'+(args.size?'?'+args.toString():'');
  const timer=setTimeout(()=>{
-   document.querySelector('p').textContent=testing?'Test service unavailable. Check that setup has finished.':'Wingman did not respond. Check your connection or try again later.';
+   document.querySelector('main p').textContent=testing?'Test service unavailable. Check that setup has finished.':'Wingman did not respond. Check your connection or try again later.';
    const button=document.querySelector('#retry');button.hidden=false;
    button.onclick=()=>location.reload();
  },30000);
@@ -68,8 +129,141 @@ if(window.self===window.top && location.origin==='https://tomersudman.github.io'
    if(event.origin!==service||event.source!==frame.contentWindow||event.data!=='wm-ready-1')return;
    clearTimeout(timer);statusBox.hidden=true;frame.hidden=false;
  });
+ if(testing&&document.getElementById?.('team')){
+  const el=id=>document.getElementById(id), dialog=el('team'),list=el('rows');
+  const people=[], events=[];
+  const modules=['Maintenance','Inventory','Both'], roles=['Viewer','Editor'];
+  let sequence=0;
+  function request(name,company,job){
+   const u={name,company,job,ref:'TEST-'+String(++sequence).padStart(3,'0'),status:'pending'};
+   people.unshift(u);log(u,'Requested access');return u;
+  }
+  function log(u,action){
+   events.unshift([u.name,action,new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})]);
+   events.length=Math.min(events.length,100);
+  }
+  request('Jordan Reed','Demo Operations','Technician');
+  request('Alex Lee','Demo Logistics','Storekeeper');
+  const node=(tag,text='',cls='')=>{
+   const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;
+  };
+  const line=(...items)=>{const r=node('div','','line');r.append(...items);return r};
+  const button=(label,fn,cls='')=>{
+   const b=node('button',label,cls);b.type='button';b.onclick=fn;return b;
+  };
+  function field(title,values,value){
+   const label=node('label',title),input=node(values?'select':'input');
+   input.required=true;
+   if(values){
+    for(const name of values)input.append(node('option',name));
+    input.value=value;
+   }else{
+    input.maxLength=60;input.autocomplete='off';input.placeholder=value;
+   }
+   label.append(input);return [label,input];
+  }
+  function badge(){
+   const n=people.filter(u=>u.status==='pending').length;
+   el('count').textContent=String(n);el('count').hidden=!n;
+   el('requests').textContent='Requests ('+n+')';
+   el('teamButton').setAttribute('aria-label','User management, '+n+' pending test requests');
+   if(frame.contentWindow)frame.contentWindow.postMessage({type:'wm-demo-count',count:n},service);
+  }
+  function mail(u){
+   const a=node('article','','paper');
+   a.append(node('div','Email preview · To administrator','tag'),node('h2','OSPREY Wingman | New access request'),
+    node('p','A new request is waiting for your approval.'),
+    node('b',u.name),node('p',u.company+' · '+u.job+' · '+u.ref),
+    node('p','Verify these details with the applicant. Sign in to review the request.'),
+    button('Review request',()=>show('requests','',u)),
+    node('p','Opening this link does not grant access.'));
+   list.replaceChildren(a);dialog.scrollTop=0;el('info').textContent='';
+   a.querySelector('button').focus();
+  }
+  function editor(u){
+   const pending=u.status==='pending',blocked=u.status==='blocked';
+   const a=node('article'),box=node('div','','pair');
+   const [area,areaInput]=field('Modules · all sites',modules,u.module||'');
+   const [role,roleInput]=field('Role',roles,u.role||'Viewer');
+   if(!u.module){
+    const opt=node('option','Select module');opt.value='';opt.disabled=true;areaInput.prepend(opt);areaInput.value='';
+   }
+   box.append(area,role);
+   a.append(line(node('div',u.ref+' · '+u.status,'tag grow'),...(pending?[button('Preview email',()=>mail(u),'link')]:[])),
+    node('h2',u.name),node('p',u.company+' · '+u.job));
+   if(!blocked){
+    a.append(box);
+    const rights=node('p');
+    function explain(){
+     const scope=areaInput.value==='Both'?'Maintenance and Inventory':areaInput.value;
+     rights.textContent=scope?scope+' · '+(roleInput.value==='Viewer'?'View records only':'Editor assigned. The first release is read only.'):'Choose a module to grant access.';
+    }
+    areaInput.onchange=roleInput.onchange=explain;explain();a.append(rights);
+   }
+   function save(){
+    if(!modules.includes(areaInput.value)){areaInput.reportValidity();return}
+    if(!roles.includes(roleInput.value))return;
+    Object.assign(u,{status:'active',role:roleInput.value,module:areaInput.value});
+    const action=(pending?'Approved':'Permissions saved')+' · '+u.role+' · '+u.module;
+    log(u,action);show(pending?'requests':'members',u.name+' · '+action);
+   }
+   function toggle(){
+    if(pending){u.status='declined';log(u,'Declined');show('requests',u.name+' · Declined');return}
+    u.status=blocked?'active':'blocked';log(u,blocked?'Enabled':'Blocked');show('members',u.name+' · '+u.status);
+   }
+   a.append(line(...(blocked?[]:[button(pending?'Approve':'Save permissions',save,'ok')]),button(pending?'Decline':blocked?'Enable':'Block',toggle,blocked?'':'warn')));
+   return a;
+  }
+  function create(){
+   const f=node('form');
+   f.autocomplete='off';
+   const fields=[field('Full name',null,'Sam Green'),field('Company',null,'Demo Services'),field('Job title',null,'Technician')];
+   const send=node('button','Request access','ok');send.type='submit';
+   f.append(node('h2','Create a test account'),node('p','Use fictional details. The request waits for admin approval and cannot sign anyone in.'),...fields.map(x=>x[0]),send);
+   f.onsubmit=e=>{
+    e.preventDefault();
+    const values=fields.map(x=>x[1].value.trim().replace(/\s+/g,' '));
+    if(values.some(x=>!x||x.length>60)){el('info').textContent='Complete all three fields.';return}
+    if(people.some(u=>u.status!=='declined'&&u.name.toLowerCase()===values[0].toLowerCase())){
+     el('info').textContent='This name already has an account or request.';return
+    }
+    const u=request(...values);show('requests','Request received · '+u.ref+' · Awaiting approval',u);
+   };
+   list.append(f);
+  }
+  function show(tab,msg='',focus){
+   if(!['requests','members','apply'].includes(tab))return;
+   list.replaceChildren();el('info').textContent=msg;dialog.scrollTop=0;badge();
+   for(const id of ['requests','members','apply'])el(id).setAttribute('aria-pressed',String(id===tab));
+   if(tab==='apply')create();
+   else{
+    const users=people.filter(u=>tab==='requests'?u.status==='pending':['active','blocked'].includes(u.status));
+    if(focus)users.sort((a,b)=>Number(b===focus)-Number(a===focus));
+    if(!users.length)list.append(node('p',tab==='requests'?'No pending requests.':'Approve a request to add a team member.'));
+    else if(tab==='requests')list.append(node('p','Confirm the name and reference with the applicant before approving.'));
+    for(const u of users)list.append(editor(u));
+    if(tab==='members'){
+     const history=node('details');history.append(node('summary','Recent activity ('+events.length+')'));
+     for(const [who,what,when] of events)history.append(node('p',when+' · '+who+' · '+what));
+     list.append(history);
+    }
+   }
+   if(!dialog.open)dialog.showModal();
+   el(tab).focus();
+  }
+  el('teamButton').hidden=false;el('teamButton').onclick=()=>show('requests');
+  el('closeTeam').onclick=()=>dialog.close();
+  for(const tab of ['requests','members','apply'])el(tab).onclick=()=>show(tab);
+  window.addEventListener('message',e=>{
+   if(e.origin!==service||e.source!==frame.contentWindow)return;
+   if(e.data==='wm-demo-ready')badge();
+   if(e.data==='wm-demo-apply')show('apply');
+   if(e.data==='wm-demo-team')show('requests');
+  });
+  badge();
+ }
  frame.src=target;
-}else document.querySelector('p').textContent='Open Wingman from its original site.';
+}else document.querySelector('main p').textContent='Open Wingman from its original site.';
 function entryRoute(search){
   const q=new URLSearchParams(search),out=new URLSearchParams();
   const single=k=>q.getAll(k).length===1?q.get(k):'';
