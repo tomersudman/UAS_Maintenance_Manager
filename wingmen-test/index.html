@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CPYyRRMxfxcwcrSLlziiEsU+46dyu0rGTScZp8qJpDU='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MnHox7A2fLNF2cRdh8eLahjfdoLxS5czWULf1cABrsw='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
@@ -262,6 +262,30 @@ if(window.self===window.top && location.origin==='https://tomersudman.github.io'
   });
   badge();
  }
+ if(testing && new URLSearchParams(location.search).get('design')!=='base'){
+   const version=document.querySelector('small');
+   let current=null;
+   const show=v=>{version.textContent='Refresh to reset'+(v?' · '+v:'')};
+   window.addEventListener('message',async e=>{
+     if(e.origin!==service||e.source!==frame.contentWindow)return;
+     if(e.data==='wm-ready-1'){current=null;show('');return}
+     if(e.data==='wm-appearance-applied-1'&&current?.revision){show('D'+current.revision);return}
+     if(e.data!=='wm-appearance-ready-1'||current)return;
+     const job=current={};
+     try{
+       const url='/UAS_Maintenance_Manager/wingmen-test/design.json?v='+Date.now();
+       const r=await fetch(url,{cache:'no-store',credentials:'omit',mode:'same-origin',referrerPolicy:'no-referrer',redirect:'error'});
+       if(!r.ok||current!==job)return;
+       const json=await r.text();
+       if(json.length>24576||current!==job)return;
+       const {schema,revision}=JSON.parse(json);
+       if(schema!==1||!Number.isInteger(revision)||revision<1||revision>99999)return;
+       job.revision=revision;
+       frame.contentWindow.postMessage({type:'wm-appearance-1',json},service);
+     }catch{/* Keep the bundled appearance. */}
+   });
+ }
+
  frame.src=target;
 }else document.querySelector('main p').textContent='Open Wingman from its original site.';
 function entryRoute(search){

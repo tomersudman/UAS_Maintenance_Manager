@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "revision": 31,
+  "rules": [
+    {"target":"title","screen":"desktop","style":{"size":24,"weight":700}},
+    {"target":"title","screen":"phone","style":{"size":20,"weight":700}},
+    {"target":"shortcuts","screen":"desktop","style":{"size":12,"height":34,"radius":7}},
+    {"target":"shortcuts","screen":"phone","style":{"size":13,"height":38}},
+    {"target":"mobileHeader","screen":"phone","theme":"day","style":{"background":"#14243f"}},
+    {"target":"groundDates","style":{"size":12,"wrap":false}},
+    {"target":"ground:4","style":{"minWidth":78,"align":"center","wrap":false}},
+    {"target":"ground:5","style":{"minWidth":78,"align":"center","wrap":false}},
+    {"target":"partTabs","style":{"weight":600,"radius":7}},
+    {"target":"reportName","style":{"size":15,"weight":650}},
+    {"target":"stockTabs","style":{"size":13}},
+    {"target":"stockTitle","screen":"desktop","style":{"size":24,"weight":700}}
+  ]
+}
