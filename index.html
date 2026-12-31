@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rqmgu9OY9QMIyZsiclMjeQ3N5Gr0LpN1rVG8J1RTYn8='; style-src 'sha256-2Rrwt07FcSVmRrsMtc17o2evRFmOOERrbqnrAXVqtew='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mv+IFS5klJRq7DhxFNHbI6qgwW0k+V0hAMyqV3QxOKw='; style-src 'sha256-2Rrwt07FcSVmRrsMtc17o2evRFmOOERrbqnrAXVqtew='; base-uri 'none'; form-action 'none'">
 <title>OSPREY Wingman</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1624;color:#f3f7ff;font:16px/1.55 system-ui,sans-serif}
@@ -12,19 +12,20 @@ a,button{color:#112839;background:#90e1d2;padding:12px 18px;text-decoration:none
 a{display:inline-block}button:not([hidden])+a{margin:8px 0 0 4px}a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:5px}
 [hidden]{display:none}
 </style></head>
-<body><main><header><svg viewBox="0 0 50 32" aria-hidden="true"><path d="M0 1 18 7 25 14 32 7 50 1 43 12 31 16 25 31 19 16 7 12Z"/></svg>OSPREY WINGMAN</header>
+<body><noscript>Enable JavaScript to check for unsent changes and sign in.</noscript><main hidden><header><svg viewBox="0 0 50 32" aria-hidden="true"><path d="M0 1 18 7 25 14 32 7 50 1 43 12 31 16 25 31 19 16 7 12Z"/></svg>OSPREY WINGMAN</header>
 <section role="status"><h1>Checking for unsent changes</h1><p>Keep any open work tabs until all changes have synced.</p></section>
-<noscript>Enable JavaScript to check this browser for pending inventory updates.</noscript>
-<button type="button" hidden>Check again</button><a target="_blank" rel="noopener noreferrer" hidden>Open Wingman</a>
+
+<button type="button" hidden>Check again</button><a rel="noreferrer" hidden>Continue to sign in</a>
 </main>
 <script>
 'use strict';
 if(window.top===window.self){
+  const panel=document.querySelector('main');
   const link=document.querySelector('a'),button=document.querySelector('button');
   const heading=document.querySelector('h1'),note=document.querySelector('p');
   function hold(title,detail){
     link.hidden=true;link.removeAttribute('href');
-    heading.textContent=title;note.textContent=detail;button.hidden=false;
+    panel.hidden=false;heading.textContent=title;note.textContent=detail;button.hidden=false;
   }
 function entryRoute(search){
  const bad=()=>new URLSearchParams('label=invalid');
@@ -70,30 +71,30 @@ function entryRoute(search){
       recheck=true;
       hold('Unsent inventory changes ('+state.count+')','Keep the data in this browser and any open inventory tab. Contact the administrator to reconcile these changes. Do not enter them again.');return;
     }
-    const url=new URL('https://osprey-wingman-team-1040322274015.asia-southeast3.run.app/');
+    const url=new URL('https://osprey-wingman-team-1040322274015.asia-southeast3.run.app/signin');
     const route=entryRoute(location.search);
     const invalid=route.has('label');
-    if('maintenance'==='inventory'||route.has('view'))url.searchParams.set('view','inventory');
+    if(route.has('view'))url.searchParams.set('view','inventory');
     if(!invalid){
       for(const key of ['item','sn'])if(route.has(key))url.searchParams.set(key,route.get(key));
     }
     if(state.drafts){
       recheck=true;
       hold('Unfinished shelf counts ('+state.drafts+')',
-           'These drafts are still in this browser. Keep this tab and contact the administrator before counting again. Opening Wingman in a new tab leaves the drafts here.'+
+           'These drafts are saved in this browser. Contact the administrator before counting again. Continuing does not submit or erase the drafts.'+
            (invalid?' This label could not be verified. Search for the item manually.':''));
-      link.href=url.href;link.hidden=false;link.textContent='Open in new tab';return;
+      link.href=url.href;link.hidden=false;link.textContent='Continue in this tab';return;
     }
     if(recheck&&!click){
       hold('Check the previous changes','The local queue changed. Confirm the previous changes were saved with the administrator, then select Check again.');return;
     }
     recheck=false;
-    button.hidden=true;link.href=url.href;link.hidden=false;link.textContent='Open Wingman';
+    button.hidden=true;panel.hidden=true;
     if(invalid){
+      panel.hidden=false;link.href=url.href;link.hidden=false;link.textContent='Continue to sign in';
       heading.textContent='Check this inventory link';
       note.textContent='The item or serial number could not be verified. Open Wingman and search for the item manually.';return;
     }
-    heading.textContent='Opening Wingman';note.textContent='Use the button below if the page does not open.';
     location.replace(url.href);
   }
   button.onclick=()=>proceed(true);
