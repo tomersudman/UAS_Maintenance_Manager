@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MnHox7A2fLNF2cRdh8eLahjfdoLxS5czWULf1cABrsw='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gh10Jiw6PAGsLeiFoNTKmJY5UqFZwqztSf8/wnSLXFs='; style-src 'unsafe-inline'; frame-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/preview125.html https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
@@ -79,6 +79,12 @@ iframe{border:0;width:100%;height:100%;min-width:0;min-height:0;background:#0b11
 .demoLabel{font-size:10px;color:#9be5da;text-transform:uppercase}
 @media(max-width:380px){header strong svg{display:none}#teamButton{font-size:11px;gap:5px}}
 @media(min-width:821px){#phone{margin-left:auto}#teamButton{margin-left:0}}
+@media(max-width:720px){
+ header.test125{padding:5px 8px;gap:6px;flex-wrap:wrap}
+ .test125 strong{font-size:10px;letter-spacing:.6px;gap:5px}
+ .test125 small,.test125 .demoLabel,.test125 #teamButton svg{display:none}
+ .test125 #teamButton,.test125 #old125{padding:4px 6px;font-size:11px;min-height:31px}
+}
 </style></head>
 <body>
 <header>
@@ -286,7 +292,18 @@ if(window.self===window.top && location.origin==='https://tomersudman.github.io'
    });
  }
 
- frame.src=target;
+ if(testing && !args.size && !new URLSearchParams(location.search).has('classic')){
+   const other=document.createElement('button');
+   other.id='old125';other.type='button';other.textContent='Classic test';
+   other.title='Open the previous test workspace in a new tab';
+   other.onclick=()=>window.open('./?mode=test&classic=1','_blank','noopener,noreferrer');
+   document.querySelector('header').append(other);
+   document.querySelector('header').classList.add('test125');
+   document.title='WINGMEN TEST · Files & reminders';
+   frame.setAttribute('sandbox','allow-scripts allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox');
+   frame.addEventListener('load',()=>{clearTimeout(timer);statusBox.hidden=true;frame.hidden=false;},{once:true});
+   frame.src='./preview125.html';
+ }else frame.src=target;
 }else document.querySelector('main p').textContent='Open Wingman from its original site.';
 function entryRoute(search){
   const q=new URLSearchParams(search),out=new URLSearchParams();
