@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eI/Z0rk9mPu3g052CrlgY+R/yCTSf/vxuO2Wu01VSpU='; style-src 'unsafe-inline'; frame-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/team130.html https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6SwfVzC3vh5gOtPcix29mQY9XN9t3RqfCVIWFgSrOFE='; style-src 'unsafe-inline'; frame-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/team131.html https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
@@ -280,7 +280,7 @@ function batch129(section,users,canSelect,pending,maintenance,commit){
  refresh();
 }
 
-  const people=[], events=[];
+  let logReady131=false;const people=[], events=[];
   const modules=['Maintenance','Inventory','Both'], roles=['Viewer','Editor'];
   let sequence=0;
   function request(name,company,job){
@@ -290,6 +290,9 @@ function batch129(section,users,canSelect,pending,maintenance,commit){
   function log(u,action){
    events.unshift([u.name,action,new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})]);
    events.length=Math.min(events.length,100);
+   if(logReady131&&frame.getAttribute('src')==='./team131.html'){
+     frame.contentWindow?.postMessage({type:'test-activity131',name:u.name,ref:u.ref,action},location.protocol==='file:'?'*':location.origin);
+   }
   }
   request('Jordan Reed','Demo Operations','Technician');
   request('Alex Lee','Demo Logistics','Storekeeper');
@@ -308,6 +311,7 @@ function batch129(section,users,canSelect,pending,maintenance,commit){
    const u=request(name,'Demo Services',job);Object.assign(u,{status,module,role});log(u,'Approved');
    if(status==='blocked')log(u,'Blocked');
   }
+  logReady131=true;
   const node=(tag,text='',cls='')=>{
    const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;
   };
@@ -500,7 +504,7 @@ function batch129(section,users,canSelect,pending,maintenance,commit){
      if(e.origin===location.origin && e.source===frame.contentWindow && e.data==='test-team126')document.getElementById('teamButton').click();
    });
    frame.addEventListener('load',()=>{clearTimeout(timer);statusBox.hidden=true;frame.hidden=false;},{once:true});
-   frame.src='./team130.html';
+   frame.src='./team131.html';
  }else frame.src=target;
 }else document.querySelector('main p').textContent='Open Wingman from its original site.';
 function entryRoute(search){
