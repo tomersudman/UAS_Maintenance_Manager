@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mv+IFS5klJRq7DhxFNHbI6qgwW0k+V0hAMyqV3QxOKw='; style-src 'sha256-2Rrwt07FcSVmRrsMtc17o2evRFmOOERrbqnrAXVqtew='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eaqkb8iz5mvMEctdysfcb5/4f6g/UV2AOiJdTwtlKzQ='; style-src 'sha256-2Rrwt07FcSVmRrsMtc17o2evRFmOOERrbqnrAXVqtew='; base-uri 'none'; form-action 'none'">
 <title>OSPREY Wingman</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1624;color:#f3f7ff;font:16px/1.55 system-ui,sans-serif}
@@ -46,7 +46,7 @@ function entryRoute(search){
  return out;
 }
 
-  const movement='osprey_outbox_v1',shelves='osprey_ck_draft_v1';
+  const movement='osprey_outbox_v1';
   const isMap=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
   let recheck=false;
   function inspect(){
@@ -54,18 +54,14 @@ function entryRoute(search){
     const queue=raw===null?{ops:[]}:JSON.parse(raw);
     if(!isMap(queue)||!Array.isArray(queue.ops))throw new Error();
     const count=queue.ops.length;
-    if(count)return {count};
-    const saved=localStorage.getItem(shelves);
-    const drafts=saved===null?{}:JSON.parse(saved);
-    if(!isMap(drafts))throw new Error();
-    return {count,drafts:Object.keys(drafts).length};
+    return {count};
   }
   function proceed(click=false){
     link.hidden=true;link.removeAttribute('href');
     let state;
     try{state=inspect()}catch{
       recheck=true;
-      hold('Sync status unavailable','Keep the data in this browser and any open work tabs. Ask the administrator to check for pending inventory changes or shelf counts before entering anything again.');return;
+      hold('Sync status unavailable','Keep the data in this browser and any open work tabs. Ask the administrator to check for pending inventory changes before entering anything again.');return;
     }
     if(state.count){
       recheck=true;
@@ -77,13 +73,6 @@ function entryRoute(search){
     if(route.has('view'))url.searchParams.set('view','inventory');
     if(!invalid){
       for(const key of ['item','sn'])if(route.has(key))url.searchParams.set(key,route.get(key));
-    }
-    if(state.drafts){
-      recheck=true;
-      hold('Unfinished shelf counts ('+state.drafts+')',
-           'These drafts are saved in this browser. Contact the administrator before counting again. Continuing does not submit or erase the drafts.'+
-           (invalid?' This label could not be verified. Search for the item manually.':''));
-      link.href=url.href;link.hidden=false;link.textContent='Continue in this tab';return;
     }
     if(recheck&&!click){
       hold('Check the previous changes','The local queue changed. Confirm the previous changes were saved with the administrator, then select Check again.');return;
@@ -101,13 +90,13 @@ function entryRoute(search){
   link.onclick=event=>{
     try{
       const state=inspect();
-      if(!state.count&&(!recheck||state.drafts))return;
+      if(!state.count&&!recheck)return;
     }catch{}
     event.preventDefault();proceed();
   };
   window.addEventListener('pageshow',event=>{if(event.persisted)proceed()});
   window.addEventListener('storage',event=>{
-    if(event.key===null||event.key===movement||event.key===shelves){
+    if(event.key===null||event.key===movement){
       if(event.key===null||event.newValue===null)recheck=true;
       proceed();
     }
