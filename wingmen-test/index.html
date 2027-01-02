@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6SwfVzC3vh5gOtPcix29mQY9XN9t3RqfCVIWFgSrOFE='; style-src 'unsafe-inline'; frame-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/team131.html https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u8k0Ze/dI6XWFlkmEC3i0sOVkoQYahq5ToyiK9A9OYI='; style-src 'unsafe-inline'; frame-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/team132.html https://osprey-wingman-view-1040322274015.asia-southeast3.run.app https://osprey-wingman-test-1040322274015.asia-southeast3.run.app; connect-src https://tomersudman.github.io/UAS_Maintenance_Manager/wingmen-test/design.json; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
@@ -290,7 +290,7 @@ function batch129(section,users,canSelect,pending,maintenance,commit){
   function log(u,action){
    events.unshift([u.name,action,new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})]);
    events.length=Math.min(events.length,100);
-   if(logReady131&&frame.getAttribute('src')==='./team131.html'){
+   if(logReady131&&frame.getAttribute('src')==='./team132.html'){
      frame.contentWindow?.postMessage({type:'test-activity131',name:u.name,ref:u.ref,action},location.protocol==='file:'?'*':location.origin);
    }
   }
@@ -504,7 +504,7 @@ function batch129(section,users,canSelect,pending,maintenance,commit){
      if(e.origin===location.origin && e.source===frame.contentWindow && e.data==='test-team126')document.getElementById('teamButton').click();
    });
    frame.addEventListener('load',()=>{clearTimeout(timer);statusBox.hidden=true;frame.hidden=false;},{once:true});
-   frame.src='./team131.html';
+   frame.src='./team132.html';
  }else frame.src=target;
 }else document.querySelector('main p').textContent='Open Wingman from its original site.';
 function entryRoute(search){
